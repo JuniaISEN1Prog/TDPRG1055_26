@@ -5,6 +5,11 @@ VisualStudioVersion = 17.3.32929.385
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "GameOfLifePtr", "GameOfLifePtr\GameOfLifePtr.vcxproj", "{0FCB8800-56E7-4EDF-8AAD-12820B3337A1}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Sujet", "Sujet", "{480CE5DE-4805-48FD-BF5F-6ACBEB4EEEF3}"
+	ProjectSection(SolutionItems) = preProject
+		TD PRG1055-GameOfLife v2.0.md = TD PRG1055-GameOfLife v2.0.md
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x64 = Debug|x64

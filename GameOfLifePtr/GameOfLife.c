@@ -4,13 +4,13 @@
 #include <stdbool.h>
 
 // GameOfLife.c
-// Version Student 2.0
+// Version Student 2.1
 
 // Placement des vies initiales dans un tableau Génération.
 int initLife(char * life, int sizeX, int sizeY) {
 
 	int nbLives;
-	COORD LifePos;
+	COORD LifePos = { 0,0 };
 	bool unique = true;
 
 	// On fixe le nombre d'êtres vivants pour commencer le jeu.

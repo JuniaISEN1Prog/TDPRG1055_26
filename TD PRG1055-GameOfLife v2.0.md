@@ -8,9 +8,12 @@ Le Jeu de la Vie est un automate cellulaire qui se déroule sur une grille à de
 Une génération est représentée par un tableau de caractères qui sont soit des '\*' (astérisque) quand il s'agit d'êtres vivants, soit des caractères '   ' (espace) quand il n'y a pas d'être en vie à ces endroits.
 
 Génération G  
-![[TD PRG1055-pic01.png]]
+
+![TDPRG1055-pic01.png](TDPRG1055-pic01.png)
+
 Génération G+1 (avec règles légèrement différentes )
-![[TD PRG1055-pic02.png]]
+
+![TDPRG1055-pic02.png](TDPRG1055-pic02.png)
 
 La génération suivante est déterminée en appliquant les règles suivantes :
 

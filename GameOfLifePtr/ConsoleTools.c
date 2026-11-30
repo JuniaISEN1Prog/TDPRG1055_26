@@ -1,18 +1,32 @@
+#ifdef _WIN32
+#include <conio.h>
 #include "ConsoleTools.h"
+#else
+#include "ConsoleToolsLinux.h"
+#endif
+
+HANDLE hStdout, hStdin;
+CONSOLE_SCREEN_BUFFER_INFO csbiInfo;
+WORD wOldColorAttrs;
+CHAR chBuffer[256];
+DWORD cRead, cWritten, fdwMode, fdwOldMode;
+DWORD Mode;
+DWORD wOldMode;
 
 /***********************************/
 //	file ConsoleTools.c
-#define VERSION "7"
+#define VERSION "8"
 #define RELEASE "0"
-#define DATE "09-03-2022"
+#define PLATFORM "W"
+#define DATE "16-09-26"
 /***********************************/
 // ref : https://docs.microsoft.com/en-us/windows/console/console-virtual-terminal-sequences
 
 SYSTEMTIME elapsedTime(bool reset) {
-
+		
 	SYSTEMTIME duration;
 	FILETIME fcurrentTime, fduration;
-	static ULARGE_INTEGER fprevTime64 = { 0,0 };
+	static ULARGE_INTEGER fprevTime64 = { {0,0} };
 	ULARGE_INTEGER fcurrTime64, fduration64;
 	if (reset) {
 		fprevTime64.QuadPart = 0;
@@ -92,7 +106,7 @@ int openConsole() {
 	{
 		return 1;
 	}
-
+	
 	// Display Console Tools Version
 
 	char buffer[128];
@@ -368,7 +382,7 @@ void moveCursor(unsigned short int X, unsigned short int Y) {
 	pos.X = X;
 	pos.Y = Y;
 	// SetConsoleCursorPosition(hStdout, pos);
-	printf(CSI "%d;%dH", Y + 1, X + 1);
+	printf(CSI "%d;%dH", Y+ 1, X+1);
 	return;
 }
 int plotChar(char SomeChar) {
@@ -403,44 +417,44 @@ float floatRangedRand(float range_min, float range_max)
 	return(u);
 }
 
-int clearScreen(void) {
-	// https://docs.microsoft.com/fr-fr/windows/console/clearing-the-screen
+int clearScreen( void ) {
+// https://docs.microsoft.com/fr-fr/windows/console/clearing-the-screen
 
-			// Hold original mode to restore on exit to be cooperative with other command-line apps.
+		// Hold original mode to restore on exit to be cooperative with other command-line apps.
 
-	Mode |= ENABLE_VIRTUAL_TERMINAL_PROCESSING;
+		Mode |= ENABLE_VIRTUAL_TERMINAL_PROCESSING;
 
-	// Try to set the mode.
-	if (!SetConsoleMode(hStdout, Mode))
-	{
-		return GetLastError();
-	}
+		// Try to set the mode.
+		if (!SetConsoleMode(hStdout, Mode))
+		{
+			return GetLastError();
+		}
 
-	// Write the sequence for clearing the display.
-	DWORD written = 0;
-	PCWSTR sequence = L"\x1b[2J";
-	if (!WriteConsoleW(hStdout, sequence, (DWORD)wcslen(sequence), &written, NULL))
-	{
-		// If we fail, try to restore the mode on the way out.
+		// Write the sequence for clearing the display.
+		DWORD written = 0;
+		PCWSTR sequence = L"\x1b[2J";
+		if (!WriteConsoleW(hStdout, sequence, (DWORD)wcslen(sequence), &written, NULL))
+		{
+			// If we fail, try to restore the mode on the way out.
+			SetConsoleMode(hStdout, wOldMode);
+			return GetLastError();
+		}
+
+		// To also clear the scroll back, emit L"\x1b[3J" as well.
+		// 2J only clears the visible window and 3J only clears the scroll back.
+		written = 0;
+		sequence = L"\x1b[3J";
+		if (!WriteConsoleW(hStdout, sequence, (DWORD)wcslen(sequence), &written, NULL))
+		{
+			// If we fail, try to restore the mode on the way out.
+			SetConsoleMode(hStdout, wOldMode);
+			return GetLastError();
+		}
+
+		// Restore the mode on the way out to be nice to other command-line applications.
 		SetConsoleMode(hStdout, wOldMode);
-		return GetLastError();
-	}
 
-	// To also clear the scroll back, emit L"\x1b[3J" as well.
-	// 2J only clears the visible window and 3J only clears the scroll back.
-	written = 0;
-	sequence = L"\x1b[3J";
-	if (!WriteConsoleW(hStdout, sequence, (DWORD)wcslen(sequence), &written, NULL))
-	{
-		// If we fail, try to restore the mode on the way out.
-		SetConsoleMode(hStdout, wOldMode);
-		return GetLastError();
-	}
-
-	// Restore the mode on the way out to be nice to other command-line applications.
-	SetConsoleMode(hStdout, wOldMode);
-
-	return 0;
+		return 0;
 }
 
 
@@ -457,7 +471,7 @@ int maxValue(int* array, unsigned int eltsCounts) {
 }
 
 
-int drawArray(int* array, int EltsCount, COORD p1, COORD p2, bool prop, bool reverse, bool paint, int color) {
+int drawArray(int *array, int EltsCount, COORD p1, COORD p2, bool prop, bool reverse, bool paint, int color) {
 
 	int winSizeX;
 	int winSizeY;
@@ -466,10 +480,10 @@ int drawArray(int* array, int EltsCount, COORD p1, COORD p2, bool prop, bool rev
 	winSizeX = p2.X - p1.X + 1;
 	winSizeY = p2.Y - p1.Y + 1;
 
-
+	
 	// Quit if too small
 	if (winSizeX < 3 || winSizeY < EltsCount + 1) return(-1);
-
+	
 	// Adjust size if size X not odd for symetric drawing purpose
 	if (winSizeX % 2 == 0) {
 		p2.X--;
@@ -499,41 +513,41 @@ int drawArray(int* array, int EltsCount, COORD p1, COORD p2, bool prop, bool rev
 	for (unsigned short line = p1.Y; line <= p2.Y; line++) {
 		unsigned short col = (p1.X + p2.X) / 2;
 
-		moveCursor(col, line);
+		moveCursor( col, line);
 		plotChar('\xDB');
 	}
 	// calculate scale factor to fit drawing area
-	float scaleFactor = 1.0;
+	float scaleFactor= 1.0;
 	int maxVal = maxValue(array, EltsCount);
-	scaleFactor = (float)winSizeX / (float)maxVal;
+	scaleFactor = (float) winSizeX / (float) maxVal;
 	int midPos = (p1.X + p2.X) / 2;
 
 	// control browsing direction of values in array
 
 	int inc = (reverse) ? -1 : 1;
-
-	for (int idx = reverse ? EltsCount - 1 : 0; (!reverse && idx < EltsCount) || (reverse && idx >= 0); idx += inc)
+	
+	for (int idx = reverse ? EltsCount - 1 : 0 ; (!reverse && idx < EltsCount)  || (reverse && idx >= 0 ); idx+=inc)
 	{
 
 		int val = array[idx];
 		// select color index between 7 and 15 for bright colors
 		currentColor = val % 7 + 9;
 		setWriteColor(currentColor);
-		int diskSize;
+		int diskSize; 
 
 		if (prop) {
-			diskSize = (int)roundf((val * scaleFactor));
-			if (diskSize % 2 == 0) {
+			diskSize = (int) roundf((val * scaleFactor));
+			if (diskSize % 2 == 0 ) {
 				diskSize--;
 			}
-
+			
 			diskSize = diskSize < 3 ? 3 : diskSize;
 			diskSize = diskSize > winSizeX ? winSizeX : diskSize;
 		}
-		else
+		else 
 		{
 			diskSize = winSizeX;
-
+			
 		}
 
 		for (int col = midPos - (diskSize / 2); col <= midPos + (diskSize / 2); col++) {
@@ -555,7 +569,7 @@ int drawArray(int* array, int EltsCount, COORD p1, COORD p2, bool prop, bool rev
 	setWriteColor(WHITE);
 	moveCursor(0, p2.Y + 1);
 	return(0);
-}
+ }
 
 void printVerticalBorder()
 {
@@ -570,7 +584,7 @@ void printHorizontalBorder(int linePos, int tabStopCount, int tabStopPostions[],
 {
 	COORD size = getConsoleSize();
 	int startColumn = 0;
-	int endColumn = size.X - 1;
+	int endColumn = size.X -1;
 	int tabIdx = 0;
 	while (tabIdx < tabStopCount - 1 && !displayColumn[tabIdx]) tabIdx++;
 	if (!displayColumn[tabIdx]) tabIdx = 0;
@@ -578,7 +592,7 @@ void printHorizontalBorder(int linePos, int tabStopCount, int tabStopPostions[],
 
 	tabIdx = tabStopCount - 1;
 	while (tabIdx > 0 && !displayColumn[tabIdx]) tabIdx--;
-	if (!displayColumn[tabIdx]) tabIdx = tabStopCount - 1;
+	if (!displayColumn[tabIdx]) tabIdx = tabStopCount-1;
 	endColumn = tabStopPostions[tabIdx];
 	if (startColumn >= endColumn) return;
 
@@ -608,7 +622,7 @@ void exitAlternateBuffer() {
 void setScrollingMargins(int top, int bottom) {
 	COORD size;
 	size = getConsoleSize();
-	printf(CSI "%d;%dr", top + 1, size.Y - bottom);
+	printf(CSI "%d;%dr", top+1, size.Y - bottom );
 }
 void clearAllTabStop() {
 	printf(CSI "3g"); // clear all tab stops
@@ -627,15 +641,15 @@ void drawColumnedFrame(int tabStopCount, int tabStopPostions[], bool displayColu
 	int linesCount = size.Y - topMargin - bottomMargin - 2;
 	int totalTabsCount = linesCount * tabStopCount;
 	int printedTabCount = 0;
-
+	
 	if (size.Y < (topMargin + bottomMargin + 3)) return;
 
-	setScrollingMargins(topMargin + 1, bottomMargin + 1);
+	setScrollingMargins(topMargin+1, bottomMargin+1);
 	defineTabStop(tabStopCount, tabStopPostions);
 	printf(CSI "104;93m"); // bright yellow on bright blue
 	//printf(CSI "0J"); // clean viewPort
-	printf(CSI "%d;1H", topMargin + 2); // go to column 1, skip horizontal border
-	for (int line = 0; line < linesCount; line++)
+	printf(CSI "%d;1H", topMargin+2); // go to column 1, skip horizontal border
+	for (int line = 0; line < linesCount ; line++)
 	{
 		for (int col = 0; col < tabStopCount; col++)
 		{
@@ -645,13 +659,35 @@ void drawColumnedFrame(int tabStopCount, int tabStopPostions[], bool displayColu
 					printf("\t"); // advance to next tab stop
 			}
 			printedTabCount += 1;
-		}
+		}		
 	}
 	// Print a top border - Yellow
+		
+	printHorizontalBorder(topMargin+1, tabStopCount, tabStopPostions, displayColumn, true );
 
-	printHorizontalBorder(topMargin + 1, tabStopCount, tabStopPostions, displayColumn, true);
-
-	printHorizontalBorder(size.Y - bottomMargin, tabStopCount, tabStopPostions, displayColumn, false);
+	printHorizontalBorder(size.Y-bottomMargin, tabStopCount, tabStopPostions, displayColumn, false);
 	printf(CSI "0m"); // restore color
 	return;
+}
+
+void redimensionner_console(int largeur, int hauteur) {
+	HANDLE hConsole = GetStdHandle(STD_OUTPUT_HANDLE);
+	SMALL_RECT rect;
+	COORD coord;
+
+	// D�finir les dimensions de la fen�tre
+	rect.Left = 0;
+	rect.Top = 0;
+	rect.Right = largeur - 1;
+	rect.Bottom = hauteur - 1;
+
+	// D�finir les dimensions du tampon
+	coord.X = largeur;
+	coord.Y = hauteur;
+
+	// Appliquer les dimensions du tampon
+	SetConsoleScreenBufferSize(hConsole, coord);
+
+	// Appliquer les dimensions de la fen�tre
+	SetConsoleWindowInfo(hConsole, TRUE, &rect);
 }

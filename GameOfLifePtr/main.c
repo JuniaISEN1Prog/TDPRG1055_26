@@ -1,11 +1,26 @@
 #include <stdlib.h>
 #include <stdio.h>
-#include <conio.h>
 #include <stdbool.h>
+#ifdef _WIN32
+#include <conio.h>
 #include "ConsoleTools.h"
+#else
+#include "ConsoleToolsLinux.h"
+#endif
 #include "GameOfLife.h"
+#include <locale.h>
 
 int main(void) {
+		// Support des caratères accentués
+	const char* locale_name;
+	locale_name = setlocale(LC_ALL, "");
+
+#ifdef _WIN32
+	SetConsoleOutputCP(CP_UTF8);
+	SetConsoleCP(CP_UTF8);
+	locale_name = setlocale(LC_ALL, "fr-FR.utf8");
+
+#endif
 	
 	COORD size; // Console Size
 	openConsole();
@@ -36,7 +51,7 @@ int main(void) {
 		fprintf(stderr, "out of memory error");
 		return(EXIT_FAILURE);
 	}
-
+	
 
 	do {
 		do {

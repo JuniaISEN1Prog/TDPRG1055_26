@@ -1,5 +1,14 @@
 #pragma once
+#ifndef WINVER
+#define WINVER 0x0A00
+#endif
+#ifndef _WIN32_WINNT
+#define _WIN32_WINNT 0x0A00
+#endif
 #include <windows.h>
+#ifndef ENABLE_VIRTUAL_TERMINAL_PROCESSING
+#define ENABLE_VIRTUAL_TERMINAL_PROCESSING 0x0004
+#endif
 
 // Standard Library C-Style
 #include <stdio.h>
@@ -16,8 +25,12 @@
 //**************************
 //	Author : Pascal RICQ
 // 
-//	Project version:  7.0
-//  date 09-03-2022
+/***********************************/
+#define VERSION "8"
+#define RELEASE "0"
+#define PLATFORM "W"
+#define DATE "16-09-26"
+/***********************************/
 //	Note : pedagogical purpose
 
 // usage : link with ConsoleTool.obj
@@ -31,14 +44,14 @@
 // https://docs.microsoft.com/en-us/windows/console/console-virtual-terminal-sequences#screen-colors
 // https://docs.microsoft.com/en-us/windows/console/console-virtual-terminal-sequences#samples
 
-HANDLE hStdout, hStdin;
-CONSOLE_SCREEN_BUFFER_INFO csbiInfo;
-WORD wOldColorAttrs;
+extern HANDLE hStdout, hStdin;
+extern CONSOLE_SCREEN_BUFFER_INFO csbiInfo;
+extern WORD wOldColorAttrs;
 
-CHAR chBuffer[256];
-DWORD cRead, cWritten, fdwMode, fdwOldMode;
-DWORD Mode;
-DWORD wOldMode;
+extern CHAR chBuffer[256];
+extern DWORD cRead, cWritten, fdwMode, fdwOldMode;
+extern DWORD Mode;
+extern DWORD wOldMode;
 
 #define BACKGROUND_YELLOW 0xE0
 #define FOREGROUND_YELLOW 0x0E
@@ -91,7 +104,7 @@ SYSTEMTIME elapsedTime(bool reset);
 char readChar(const char* filtre);
 
 
-// permet d'utiliser les fonctions moveCursor et PlotChar (un seul appel en début de programme)
+// permet d'utiliser les fonctions moveCursor et PlotChar (un seul appel en dï¿½but de programme)
 
 /// <summary>
 /// Initialize console environment before using ConsoleTools functions
@@ -109,7 +122,7 @@ int openConsole();
 /// <param name="duration"></param>
 /// <returns></returns>
 int blink(COORD pos, DWORD length, DWORD heigth, DWORD duration);
-// CloseConsole() doit être appelée après la dernière utilisation de moveCursor et PlotChar
+// CloseConsole() doit ï¿½tre appelï¿½e aprï¿½s la derniï¿½re utilisation de moveCursor et PlotChar
 
 /// <summary>
 /// Restore console state before leaving application.
@@ -234,6 +247,8 @@ void clearAllTabStop();
 void defineTabStop(int tabStopCount, int tabStopPostions[]);
 
 void drawColumnedFrame(int tabStopCount, int tabStopPostions[], bool displayColumn[], int topMargin, int bottomMargin);
+
+void redimensionner_console(int largeur, int hauteur);
 
 
 
